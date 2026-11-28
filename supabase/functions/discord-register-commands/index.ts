@@ -55,7 +55,12 @@ Deno.serve(async (req) => {
     const { data: userData } = await userClient.auth.getUser();
     if (!userData?.user) return deny(401, "unauthorized");
     const { data: allowed } = await userClient.rpc("has_staff_permission", { _perm: "manage_status" });
-    if (!allowed) return deny(403, "forbidden");
+    if (!allowed) {
+      // Workspace owners may also re-register (the button lives on their Discord settings card).
+      const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
+      const { count } = await admin.from("workspaces").select("id", { count: "exact", head: true }).eq("owner_id", userData.user.id);
+      if (!count) return deny(403, "Only workspace owners can re-register the bot commands.");
+    }
   }
 
   if (!TOKEN || !APP_ID) {
