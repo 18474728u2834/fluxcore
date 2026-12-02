@@ -27,7 +27,7 @@ import {
 const ROBLOX_GROUP_ID = "16109128";
 const ROBLOX_GROUP_URL =
   "https://www.roblox.com/communities/16109128/Almore-Shopping-LTD";
-const SUPABASE_URL = (import.meta as any).env.VITE_SUPABASE_URL as string;
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 
 export default function Almore() {
   const navigate = useNavigate();

@@ -14,7 +14,7 @@ import { redirectToMainLogin } from "@/lib/sso";
 import type { PartnerConfig } from "./PartnerPortal";
 
 
-const SUPABASE_URL = (import.meta as any).env.VITE_SUPABASE_URL as string;
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 
 function hexToRgb(hex: string) {
   const c = hex.replace("#", "");

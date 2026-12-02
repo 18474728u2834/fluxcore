@@ -69,7 +69,7 @@ export function ShellV3({ children, versionLabel = "Nexus 3.0" }: { children: Re
     const key = `fluxcore-group-icon-${gid}`;
     const cached = localStorage.getItem(key);
     if (cached) { setGroupIcon(cached); return; }
-    fetch(`${(import.meta as any).env.VITE_SUPABASE_URL}/functions/v1/roblox-group-icon?groupIds=${gid}`)
+    fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/roblox-group-icon?groupIds=${gid}`)
       .then(r => r.json())
       .then(j => {
         const img = j?.data?.[0]?.imageUrl;

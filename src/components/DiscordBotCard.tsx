@@ -10,7 +10,7 @@ const INVITE_URL =
   "https://discord.com/oauth2/authorize?client_id=1521224984259854489&permissions=8&integration_type=0&scope=bot+applications.commands";
 
 const INTERACTIONS_ENDPOINT = `${
-  (import.meta as any).env?.VITE_SUPABASE_URL || ""
+  import.meta.env.VITE_SUPABASE_URL || ""
 }/functions/v1/discord-bot`;
 
 export function DiscordBotCard({ workspaceId, isOwner }: { workspaceId: string; isOwner: boolean }) {

@@ -10,7 +10,7 @@ interface Workspace {
   premium: boolean;
 }
 
-const SUPABASE_URL = (import.meta as any).env.VITE_SUPABASE_URL as string;
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 
 export function WorkspaceMarquee() {
   const [items, setItems] = useState<(Workspace & { icon?: string })[]>([]);

@@ -12,8 +12,8 @@
 
 export type BackendState = "up" | "down";
 
-const BACKEND_URL: string = (import.meta as any).env?.VITE_SUPABASE_URL || "";
-const ANON_KEY: string = (import.meta as any).env?.VITE_SUPABASE_PUBLISHABLE_KEY || "";
+const BACKEND_URL: string = import.meta.env.VITE_SUPABASE_URL || "";
+const ANON_KEY: string = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "";
 
 let state: BackendState = "up";
 let downSince = 0;

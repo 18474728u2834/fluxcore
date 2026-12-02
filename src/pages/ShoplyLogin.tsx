@@ -23,7 +23,7 @@ import {
 
 const WORKSPACE_ID = "9f2c9234-c02f-492b-8121-74324e0df624";
 const ROBLOX_GROUP_ID = "495300212";
-const SUPABASE_URL = (import.meta as any).env.VITE_SUPABASE_URL as string;
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 
 export default function ShoplyLogin() {
   const navigate = useNavigate();

@@ -56,12 +56,12 @@ async function resolveViaEdge(params: { username?: string; userId?: string | num
 
   const p = (async () => {
     try {
-      const projectRef = (import.meta as any).env?.VITE_SUPABASE_PROJECT_ID;
+      const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID;
       const base = projectRef
         ? `https://${projectRef}.supabase.co/functions/v1/roblox-avatar`
         : `/api/v1/roblox-avatar`;
       const r = await fetch(`${base}?${search.toString()}`, {
-        headers: { apikey: (import.meta as any).env?.VITE_SUPABASE_PUBLISHABLE_KEY ?? "" },
+        headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "" },
       });
       if (!r.ok) return null;
       const j = await r.json();

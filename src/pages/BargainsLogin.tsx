@@ -22,7 +22,7 @@ import {
 
 const WORKSPACE_ID = "b4de7ffa-81e6-4d05-8e9d-8ce0a4904630";
 const ROBLOX_GROUP_ID = "11877226";
-const SUPABASE_URL = (import.meta as any).env.VITE_SUPABASE_URL as string;
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 
 export default function BargainsLogin() {
   const navigate = useNavigate();

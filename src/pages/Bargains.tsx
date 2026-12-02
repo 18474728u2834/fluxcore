@@ -29,7 +29,7 @@ const ROBLOX_GROUP_URL =
   "https://www.roblox.com/communities/11877226/Bloxy-Bargains-PLC";
 const MAIN_GAME = "https://www.roblox.com/games/140650538395960/Bloxy-Bargains-Oxford";
 const TRAINING = "https://www.roblox.com/games/14732715654/Training-Centre";
-const SUPABASE_URL = (import.meta as any).env.VITE_SUPABASE_URL as string;
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 
 export default function Bargains() {
   const navigate = useNavigate();

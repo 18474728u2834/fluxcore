@@ -21,7 +21,7 @@ import {
 
 
 const ROBLOX_GROUP_ID = "16109128";
-const SUPABASE_URL = (import.meta as any).env.VITE_SUPABASE_URL as string;
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 
 export default function AlmoreLogin() {
   const navigate = useNavigate();
