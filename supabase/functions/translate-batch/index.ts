@@ -42,7 +42,12 @@ Deno.serve(async (req) => {
       });
     }
 
-    const langName = LANG_NAMES[lang] || lang;
+    if (!Object.prototype.hasOwnProperty.call(LANG_NAMES, lang)) {
+      return new Response(JSON.stringify({ translations: {} }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const langName = LANG_NAMES[lang];
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) throw new Error("Missing LOVABLE_API_KEY");
 

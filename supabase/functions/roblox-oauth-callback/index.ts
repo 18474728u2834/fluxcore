@@ -126,10 +126,10 @@ serve(async (req) => {
     });
 
     const tokenText = await tokenRes.text();
-    console.log("[OAuth] Token status:", tokenRes.status, "body:", tokenText.substring(0, 200));
+    console.log("[OAuth] Token status:", tokenRes.status);
 
     if (!tokenRes.ok) {
-      console.error("[OAuth] Token failed:", tokenText);
+      console.error("[OAuth] Token failed with status", tokenRes.status);
       return Response.redirect(`${origin}/#/login?error=token_exchange_failed`, 302);
     }
 

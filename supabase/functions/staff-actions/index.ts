@@ -235,6 +235,7 @@ Deno.serve(async (req) => {
         const days = Math.max(1, Math.min(3650, Number(body.days || 30)));
         const { data: ws } = await sb.from("workspaces").select("id, name, owner_id, premium_until").eq("id", workspace_id).maybeSingle();
         if (!ws) return json({ error: "workspace_not_found" }, 404);
+        if (ws.owner_id !== caller!.user.id && !caller.isOwnerAdmin) return json({ error: "forbidden" }, 403);
         const base = ws.premium_until && new Date(ws.premium_until) > new Date() ? new Date(ws.premium_until) : new Date();
         const next = new Date(base.getTime() + days * 86400_000);
         await sb.from("workspaces").update({ premium: true, premium_until: next.toISOString() }).eq("id", workspace_id);

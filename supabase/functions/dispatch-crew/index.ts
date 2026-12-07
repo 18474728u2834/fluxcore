@@ -97,6 +97,11 @@ Deno.serve(async (req) => {
       const username = String(a?.roblox_username || "").trim();
       const crewRole = String(a?.crew_role || "").trim();
       if (!username || !crewRole) continue;
+      if (a?.member_id) {
+        const { data: m } = await admin.from("workspace_members").select("id")
+          .eq("id", String(a.member_id)).eq("workspace_id", workspace_id).maybeSingle();
+        if (!m) { results.push({ roblox_username: username, error: "member_not_in_workspace" }); continue; }
+      }
 
       // Already dispatched for this exact departure? Only re-notify when the
       // crew role actually changed — never DM the same person twice.

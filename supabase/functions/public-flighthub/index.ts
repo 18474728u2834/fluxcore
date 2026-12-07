@@ -69,7 +69,20 @@ serve(async (req) => {
     let portal: any = null;
 
     if (workspaceParam && UUID_RE.test(workspaceParam)) {
-      workspaceId = workspaceParam;
+      const { data } = await supabase
+        .from("partner_portals")
+        .select("workspace_id, name, accent_color, logo_url, status")
+        .eq("workspace_id", workspaceParam)
+        .neq("status", "closed")
+        .limit(1)
+        .maybeSingle();
+      if (!data) {
+        return new Response(JSON.stringify({ error: "Portal not found" }), {
+          status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      portal = data;
+      workspaceId = data.workspace_id;
     } else if (subdomain) {
       const { data } = await supabase
         .from("partner_portals")

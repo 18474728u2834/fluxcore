@@ -35,48 +35,25 @@ Deno.serve(async (req) => {
     if (creatorType.toLowerCase() === "group") {
       const { data: ws } = await admin
         .from("workspaces")
-        .select("id, name, owner_id")
+        .select("id")
         .eq("roblox_group_id", creatorId)
         .limit(1)
         .maybeSingle();
 
       if (!ws) return json({ licensed: false, reason: "group_not_linked" });
 
-      const { data: owner } = await admin
-        .from("verified_users")
-        .select("roblox_username")
-        .eq("user_id", ws.owner_id)
-        .maybeSingle();
-
-      return json({
-        licensed: true,
-        workspace: ws.name,
-        owner: owner?.roblox_username ?? null,
-        creator_type: "Group",
-      });
+      return json({ licensed: true, creator_type: "Group" });
     }
 
     const { data: vu } = await admin
       .from("verified_users")
-      .select("user_id, roblox_username")
+      .select("user_id")
       .eq("roblox_user_id", creatorId)
       .maybeSingle();
 
     if (!vu) return json({ licensed: false, reason: "no_fluxcore_account" });
 
-    const { data: ws } = await admin
-      .from("workspaces")
-      .select("name")
-      .eq("owner_id", vu.user_id)
-      .limit(1)
-      .maybeSingle();
-
-    return json({
-      licensed: true,
-      workspace: ws?.name ?? null,
-      owner: vu.roblox_username,
-      creator_type: "User",
-    });
+    return json({ licensed: true, creator_type: "User" });
   } catch (e) {
     return json({ licensed: false, reason: "server_error", detail: String(e) }, 200);
   }

@@ -271,8 +271,12 @@ export default function Workspaces() {
     try {
       const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
       const url = `https://${projectId}.supabase.co/functions/v1/roblox-group-owner?group_id=${encodeURIComponent(groupId.trim())}`;
+      const { data: sess } = await supabase.auth.getSession();
       const res = await fetch(url, {
-        headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string },
+        headers: {
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string,
+          Authorization: `Bearer ${sess.session?.access_token ?? ""}`,
+        },
       });
       if (!res.ok) { setCreating(false); toast.error("Couldn't find that Roblox group."); return; }
       const json = await res.json();
