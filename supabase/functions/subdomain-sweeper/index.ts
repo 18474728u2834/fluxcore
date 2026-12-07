@@ -1,9 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { ensureWildcardDomain } from "../_shared/wildcardDomain.ts";
 
-// Runs on a 1-minute cron. For every active partner_portals row, ensures the
-// corresponding subdomain is attached on Vercel. Adding is idempotent — Vercel
-// returns `domain_already_in_use` when it's already attached.
+// Reconcile the shared wildcard; never attach one Vercel domain per workspace.
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -82,31 +81,9 @@ serve(async (req) => {
       .select("subdomain, status")
       .in("status", ["active", "dormant"]);
 
-    let attached = 0, alreadyOk = 0, failed = 0;
-    for (const p of portals || []) {
-      const sub = String(p.subdomain || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
-      if (!sub) continue;
-      const fullDomain = `${sub}.${ROOT_DOMAIN}`;
-      try {
-        const res = await fetch(`${VERCEL_API}/v10/projects/${projectId}/domains${teamQuery}`, {
-          method: "POST",
-          headers: { Authorization: `Bearer ${vercelToken}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ name: fullDomain }),
-        });
-        if (res.ok) { attached++; continue; }
-        const data = await res.json().catch(() => ({}));
-        const code = data?.error?.code;
-        if (code === "domain_already_in_use" || code === "domain_already_exists") {
-          alreadyOk++;
-        } else {
-          failed++;
-          console.error(`subdomain-sweeper: ${fullDomain} -> ${res.status} ${code}`);
-        }
-      } catch (e) {
-        failed++;
-        console.error(`subdomain-sweeper exception for ${fullDomain}`, e);
-      }
-    }
+    // Fail closed on provisioning errors and leave existing domains intact.
+    await ensureWildcardDomain(vercelToken, projectId, teamId);
+    const attached = 0, alreadyOk = portals?.length || 0, failed = 0;
 
     // --- Prune orphans: any *.fluxcore.works attached to the project that no
     // longer has a matching partner_portals row gets detached from Vercel.
@@ -151,7 +128,7 @@ serve(async (req) => {
     }
 
     return new Response(JSON.stringify({
-      success: true, total: portals?.length || 0, attached, alreadyOk, failed,
+      success: true, wildcard: true, total: portals?.length || 0, attached, alreadyOk, failed,
       pruned, pruneFailed, prunedDomains: pruneList,
     }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (err: any) {

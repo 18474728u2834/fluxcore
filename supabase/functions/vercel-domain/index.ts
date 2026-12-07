@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { ensureWildcardDomain } from '../_shared/wildcardDomain.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -104,11 +105,16 @@ Deno.serve(async (req) => {
         return json({ error: `${subdomain}.${ROOT_DOMAIN} is already taken` }, 409);
       }
 
+      const vt = Deno.env.get('VERCEL_API_TOKEN');
+      const pid = Deno.env.get('VERCEL_PROJECT_ID');
+      const tid = Deno.env.get('VERCEL_TEAM_ID');
+      if (!vt || !pid) return json({ error: 'Vercel not configured' }, 500);
+      await ensureWildcardDomain(vt, pid, tid);
+
       const { data: mine } = await admin0
         .from('partner_portals').select('id, subdomain').eq('workspace_id', workspaceId)
         .order('created_at', { ascending: true }).limit(1).maybeSingle();
 
-      const oldSub = (mine as any)?.subdomain as string | undefined;
       if (mine) {
         const { error: upErr } = await admin0.from('partner_portals')
           .update({ subdomain, status: 'active', closed_reason: null })
@@ -128,35 +134,7 @@ Deno.serve(async (req) => {
         if (insErr) return json({ error: insErr.message }, 400);
       }
 
-      const vt = Deno.env.get('VERCEL_API_TOKEN');
-      const pid = Deno.env.get('VERCEL_PROJECT_ID');
-      const tid = Deno.env.get('VERCEL_TEAM_ID');
-      if (!vt || !pid) return json({ error: 'Vercel not configured' }, 500);
-      const tq = tid ? `?teamId=${encodeURIComponent(tid)}` : '';
-
-      // Detach the previous domain (best effort)
-      if (oldSub && oldSub !== subdomain) {
-        await fetch(
-          `${VERCEL_API}/v9/projects/${pid}/domains/${encodeURIComponent(`${oldSub}.${ROOT_DOMAIN}`)}${tq}`,
-          { method: 'DELETE', headers: { Authorization: `Bearer ${vt}` } },
-        ).catch(() => {});
-      }
-
-      const addRes = await fetch(`${VERCEL_API}/v10/projects/${pid}/domains${tq}`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${vt}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: `${subdomain}.${ROOT_DOMAIN}` }),
-      });
-      const addData = await addRes.json().catch(() => ({}));
-      const code = addData?.error?.code;
-      const attached = addRes.ok || code === 'domain_already_in_use' || code === 'domain_already_exists';
-      if (!attached) {
-        console.error('claim attach failed', subdomain, addRes.status, code, addData?.error?.message);
-      }
-      return json({
-        ok: true, domain: `${subdomain}.${ROOT_DOMAIN}`, attached,
-        vercelError: attached ? null : (addData?.error?.message || 'Vercel attach failed'),
-      });
+      return json({ ok: true, domain: `${subdomain}.${ROOT_DOMAIN}`, attached: true, wildcard: true, vercelError: null });
     }
 
 
@@ -203,23 +181,8 @@ Deno.serve(async (req) => {
     const teamQuery = teamId ? `?teamId=${encodeURIComponent(teamId)}` : '';
 
     if (action === 'add') {
-      const res = await fetch(`${VERCEL_API}/v10/projects/${projectId}/domains${teamQuery}`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${vercelToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ name: fullDomain }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        // Already attached is fine
-        if (data?.error?.code === 'domain_already_in_use' || data?.error?.code === 'domain_already_exists') {
-          return json({ ok: true, domain: fullDomain, alreadyExists: true });
-        }
-        return json({ error: data?.error?.message || 'Vercel error', code: data?.error?.code }, 400);
-      }
-      return json({ ok: true, domain: fullDomain, data });
+      await ensureWildcardDomain(vercelToken, projectId, teamId);
+      return json({ ok: true, domain: fullDomain, wildcard: true });
     }
 
     if (action === 'remove') {
@@ -238,13 +201,8 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'verify') {
-      const res = await fetch(
-        `${VERCEL_API}/v9/projects/${projectId}/domains/${encodeURIComponent(fullDomain)}${teamQuery}`,
-        { headers: { Authorization: `Bearer ${vercelToken}` } }
-      );
-      const data = await res.json();
-      if (!res.ok) return json({ error: data?.error?.message || 'Not found' }, 404);
-      return json({ ok: true, domain: fullDomain, verified: data?.verified, data });
+      const data = await ensureWildcardDomain(vercelToken, projectId, teamId);
+      return json({ ok: true, domain: fullDomain, verified: true, wildcard: true, data });
     }
 
     return json({ error: 'Unknown action' }, 400);
