@@ -13,3 +13,6 @@
 - [x] Revert the heavy Nexus 4.0 page-wide restyle and preserve each page's established layout
 - [x] Check backup database reachability and essential service availability
 - [ ] Complete and test backup outage switching — blocked: main database is paused; backup lacks Roblox sign-in functions and current feature tables; authentication continuity and write reconciliation are not configured
+
+- [x] Restore group pictures and verify player portraits on the active backend.
+- [x] Restore workspace cover-image storage, copy all three existing cover images, and verify owner-only uploads.

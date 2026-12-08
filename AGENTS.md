@@ -6,3 +6,6 @@
 
 - On the standby (now primary) backend, a trigger on auth.users calls reclaim_legacy_account() to move copied data from old account IDs to the new login by Roblox ID; why: accounts were not migrated.
 - Workspace domain claims and reconciliation use the shared verified wildcard assignment, never individual Vercel attachments; this avoids consuming a domain slot per workspace while preserving portal authorization.
+
+- Roblox group-picture and portrait resolvers are public read-only services; keep their gateway authentication disabled because signed-out landing and portal pages use them.
+- Workspace cover images use the public webhook-images bucket with owner-only writes scoped by the workspace ID path; keep old image bytes when moving storage.

@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useEffect, useRef, useState } from "react";
 
 // In-memory + localStorage cache: cacheKey -> resolved image URL (CDN or rolimons)
 const urlCache = new Map<string, string>();
@@ -56,10 +55,7 @@ async function resolveViaEdge(params: { username?: string; userId?: string | num
 
   const p = (async () => {
     try {
-      const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-      const base = projectRef
-        ? `https://${projectRef}.supabase.co/functions/v1/roblox-avatar`
-        : `/api/v1/roblox-avatar`;
+      const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/roblox-avatar`;
       const r = await fetch(`${base}?${search.toString()}`, {
         headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "" },
       });
@@ -102,9 +98,15 @@ export function RobloxAvatar({ username, userId, className }: Props) {
 
   const [src, setSrc] = useState<string | null>(initialSrc);
   const [errored, setErrored] = useState(false);
+  const retried = useRef(false);
+  const activeKey = useRef(cacheKey);
+  activeKey.current = cacheKey;
 
   useEffect(() => {
     let alive = true;
+    retried.current = false;
+    setErrored(false);
+    setSrc(initialSrc);
     if (urlCache.has(cacheKey)) { setSrc(urlCache.get(cacheKey)!); return; }
     const ls = lsGet(cacheKey);
     if (ls) { urlCache.set(cacheKey, ls); setSrc(ls); return; }
@@ -135,7 +137,19 @@ export function RobloxAvatar({ username, userId, className }: Props) {
       loading="lazy"
       decoding="async"
       referrerPolicy="no-referrer"
-      onError={() => setErrored(true)}
+      onError={() => {
+        setErrored(true);
+        if (retried.current) return;
+        retried.current = true;
+        urlCache.delete(cacheKey);
+        try { localStorage.removeItem(LS_PREFIX + cacheKey); } catch { /* unavailable storage */ }
+        resolveViaEdge({ username, userId }).then((url) => {
+          if (activeKey.current === cacheKey && url && url !== src) {
+            setSrc(url);
+            setErrored(false);
+          }
+        });
+      }}
       className={`${className ?? ""} object-cover`}
     />
   );
