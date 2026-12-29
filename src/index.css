@@ -196,6 +196,22 @@
     --accent: 203 57% 42%;
     --accent-foreground: 0 0% 100%;
   }
+
+  /* Sign-in backdrop: steel-blue wash over a fine grid, faded toward the edges */
+  .login-backdrop {
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(ellipse 85% 55% at 50% -8%, hsl(203 57% 42% / 0.20), transparent 68%),
+      radial-gradient(ellipse 70% 45% at 50% 108%, hsl(203 57% 42% / 0.10), transparent 72%);
+  }
+  .login-grid {
+    background-image:
+      linear-gradient(hsl(var(--border) / 0.6) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--border) / 0.6) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 78% 62% at 50% 38%, #000 0%, transparent 80%);
+    mask-image: radial-gradient(ellipse 78% 62% at 50% 38%, #000 0%, transparent 80%);
+  }
 }
 
 

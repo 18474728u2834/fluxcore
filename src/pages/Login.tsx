@@ -94,12 +94,15 @@ export default function Login() {
 
   return (
     <div className="public-accent relative flex min-h-screen flex-col bg-background text-foreground">
-      <header className="flex items-center justify-between border-b border-border/60 px-6 py-5 sm:px-10">
+      <div aria-hidden="true" className="login-backdrop pointer-events-none absolute inset-0" />
+      <div aria-hidden="true" className="login-grid pointer-events-none absolute inset-0" />
+
+      <header className="relative flex items-center justify-between border-b border-border/60 px-6 py-5 sm:px-10">
         <Wordmark />
         <button onClick={() => navigate("/")} className="text-sm text-muted-foreground transition-colors hover:text-foreground">Back to home <ArrowRight className="ml-1 inline h-3.5 w-3.5" /></button>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-6 py-16 sm:py-24">
+      <main className="relative flex flex-1 items-center justify-center px-6 py-16 sm:py-24">
         <div className="w-full max-w-[400px]">
           {/* Choose Method */}
           {loginMethod === "choose" && state.step === "input" && (
@@ -271,7 +274,7 @@ export default function Login() {
         </div>
       </main>
 
-      <footer className="flex items-center justify-between gap-4 border-t border-border/60 px-6 py-5 text-xs text-muted-foreground sm:px-10">
+      <footer className="relative flex items-center justify-between gap-4 border-t border-border/60 px-6 py-5 text-xs text-muted-foreground sm:px-10">
         <LanguageSelector />
         <span>Fluxcore · Group management</span>
       </footer>
