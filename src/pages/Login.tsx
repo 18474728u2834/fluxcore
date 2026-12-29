@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { useVerification } from "@/hooks/useVerification";
-import { Loader2, User, Copy, RefreshCw, ArrowRight, CheckCircle2, XCircle, Sparkles, ClipboardList, FileText, Target, Users } from "lucide-react";
+import { Loader2, User, Copy, RefreshCw, ArrowRight, CheckCircle2, XCircle } from "lucide-react";
 import { RobloxLogo } from "@/components/RobloxLogo";
 import { Wordmark } from "@/components/Wordmark";
+import { LoginPlanet } from "@/components/LoginPlanet";
+import { LanguageSelector } from "@/components/LanguageSelector";
 import { redirectToMainLogin } from "@/lib/sso";
 import { setPostLoginRedirect, takePostLoginRedirect, peekPostLoginRedirect } from "@/lib/postLoginRedirect";
 
@@ -92,83 +94,26 @@ export default function Login() {
   }
 
   return (
-    <div className="public-accent min-h-screen flex bg-[#08090c] text-foreground">
-      {/* Left panel - Branding */}
-      <div className="hidden lg:flex lg:w-[52%] relative overflow-hidden border-r border-white/5">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(120% 90% at 15% 0%, rgba(47,116,168,0.32) 0%, rgba(47,116,168,0.08) 38%, transparent 70%), linear-gradient(160deg, #0a0c10 0%, #08090c 55%, #06070a 100%)",
-          }}
-        />
-        <div className="absolute inset-0 bg-grid opacity-[0.06]" />
-        <div className="absolute -bottom-40 -left-24 h-[420px] w-[420px] rounded-full bg-[#2f74a8]/20 blur-[120px]" />
-        <div className="relative z-10 flex flex-col justify-between p-14 w-full">
-          <Wordmark />
-          <div className="space-y-8 max-w-md">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs text-muted-foreground backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5 text-[#54a0d6]" />
-              Nexus UI 3.0 — now in open beta
-            </div>
-            <h2 className="landing-head text-[2.75rem] font-bold leading-[1.05] tracking-tight">
-              Run your staff team
-              <br />
-              like an{" "}
-              <span className="bg-gradient-to-r from-[#54a0d6] to-[#2f74a8] bg-clip-text text-transparent">
-                actual company.
-              </span>
-            </h2>
-            <p className="text-[15px] leading-relaxed text-muted-foreground">
-              Activity tracking, shift scheduling, role management, applications and analytics — one dashboard for your entire staff team.
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { icon: ClipboardList, label: "Application Center" },
-                { icon: FileText, label: "Documents" },
-                { icon: Target, label: "Quotas" },
-                { icon: Users, label: "Staff Management" },
-              ].map(({ icon: Icon, label }) => (
-                <div
-                  key={label}
-                  className="flex items-center gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-3 text-sm text-muted-foreground"
-                >
-                  <Icon className="h-4 w-4 text-[#54a0d6]" />
-                  {label}
-                </div>
-              ))}
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground/70">
-            © 2026 Fluxcore. All rights reserved to RetailPro Technologies UIA.
-          </p>
-        </div>
-      </div>
+    <div className="public-accent relative min-h-screen overflow-hidden bg-[#08090c] text-foreground">
+      <LoginPlanet />
+      <header className="absolute left-0 top-0 z-10 p-6 sm:p-8">
+        <Wordmark />
+      </header>
 
-      {/* Right panel - Login */}
-      <div className="flex-1 flex items-center justify-center p-6 relative">
-        <div className="absolute inset-0 bg-grid opacity-[0.04] lg:hidden" />
-        <div className="absolute left-1/2 top-0 h-64 w-64 -translate-x-1/2 rounded-full bg-[#2f74a8]/15 blur-[110px] lg:hidden" />
-        <div className="relative w-full max-w-[400px] rounded-2xl border border-white/[0.07] bg-white/[0.025] p-7 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-8">
-          {/* Mobile logo */}
-          <div className="lg:hidden mb-7 flex justify-center">
-            <Wordmark />
-          </div>
-
+      <main className="relative z-10 flex min-h-screen items-center justify-center px-6 py-28">
+        <div className="w-full max-w-[380px]">
           {/* Choose Method */}
           {loginMethod === "choose" && state.step === "input" && (
-            <div className="space-y-6 animate-fade-in">
-              <div className="space-y-1.5">
-                <h1 className="landing-head text-2xl font-bold tracking-tight">Welcome back</h1>
-                <p className="text-sm text-muted-foreground">Sign in to continue to your workspace</p>
-              </div>
-
+            <div className="space-y-8 animate-fade-in">
+              <h1 className="landing-head text-center text-[2.6rem] font-semibold leading-[1.08] tracking-tight sm:text-5xl">
+                Run your Roblox group from one place.
+              </h1>
 
               <div className="space-y-2.5">
                 <Button
                   onClick={handleRobloxOAuth}
                   disabled={!!redirecting}
-                  className="w-full h-12 text-[15px] font-semibold rounded-xl border-0 text-white bg-[#2f74a8] hover:bg-[#3a86bf] shadow-[0_10px_30px_-12px_rgba(47,116,168,0.9)] transition-colors"
+                  className="w-full h-12 text-[15px] font-medium rounded-lg border-0 text-white bg-[#2f74a8] hover:bg-[#3a86bf] transition-colors"
                 >
                   {redirecting === "roblox" ? (
                     <Loader2 className="w-5 h-5 mr-2 animate-spin" />
@@ -182,7 +127,7 @@ export default function Login() {
                 <Button
                   onClick={handleDiscordOAuth}
                   disabled={!!redirecting}
-                  className="w-full h-12 text-[15px] font-semibold rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-foreground border border-white/10"
+                  className="w-full h-12 text-[15px] font-medium rounded-lg border-0 bg-[#16181d] hover:bg-[#1d2027] text-foreground"
                 >
                   {redirecting === "discord" ? (
                     <Loader2 className="w-5 h-5 mr-2 animate-spin" />
@@ -195,19 +140,10 @@ export default function Login() {
                 </Button>
 
 
-                <div className="relative py-1">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t border-white/10" />
-                  </div>
-                  <div className="relative flex justify-center text-[10px] uppercase tracking-[0.18em]">
-                    <span className="bg-[#0c0e12] px-3 text-muted-foreground/80">Or</span>
-                  </div>
-                </div>
-
                 <Button
                   onClick={() => setLoginMethod("emoji")}
                   variant="ghost"
-                  className="w-full h-12 rounded-xl text-[15px] text-muted-foreground hover:text-foreground hover:bg-white/[0.04] press-shrink"
+                  className="w-full h-12 rounded-lg text-[15px] font-medium border-0 bg-[#16181d] hover:bg-[#1d2027] text-foreground"
                 >
                   <User className="w-4 h-4 mr-2" />
                   Verify with bio code
@@ -218,9 +154,9 @@ export default function Login() {
 
               <p className="text-xs text-center text-muted-foreground">
                 By signing in, you agree to our{" "}
-                <button onClick={() => navigate("/terms")} className="text-primary hover:underline">Terms</button>{" "}
+                <button onClick={() => navigate("/terms")} className="text-foreground hover:underline">Terms</button>{" "}
                 and{" "}
-                <button onClick={() => navigate("/privacy")} className="text-primary hover:underline">Privacy Policy</button>
+                <button onClick={() => navigate("/privacy")} className="text-foreground hover:underline">Privacy Policy</button>
               </p>
             </div>
           )}
@@ -244,7 +180,7 @@ export default function Login() {
                   />
                 </div>
                 {state.error && <p className="text-destructive text-sm">{state.error}</p>}
-                <Button onClick={proceedToEmoji} variant="hero" className="w-full h-12 press-shrink">
+                <Button onClick={proceedToEmoji} className="w-full h-12 rounded-lg border-0 bg-[#2f74a8] text-white shadow-none hover:bg-[#3a86bf]">
                   Continue <ArrowRight className="w-4 h-4 ml-1" />
                 </Button>
                 <button onClick={() => setLoginMethod("choose")} className="text-xs text-muted-foreground hover:text-foreground transition-colors w-full text-center">
@@ -283,7 +219,7 @@ export default function Login() {
                 <li>Paste it at the start of your bio</li>
                 <li>Click "Verify" below</li>
               </ol>
-              <Button onClick={verify} className="w-full h-12 press-shrink" variant="hero">Verify & Sign In</Button>
+              <Button onClick={verify} className="w-full h-12 rounded-lg border-0 bg-[#2f74a8] text-white shadow-none hover:bg-[#3a86bf]">Verify & Sign In</Button>
             </div>
           )}
 
@@ -331,16 +267,15 @@ export default function Login() {
             </div>
           )}
 
-          <div className="mt-7 border-t border-white/[0.06] pt-4 text-center">
-            <button
-              onClick={() => navigate("/")}
-              className="text-xs text-muted-foreground/80 hover:text-foreground transition-colors"
-            >
-              ← Back to home
-            </button>
-          </div>
         </div>
-      </div>
+      </main>
+
+      <footer className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-between gap-4 p-6 text-xs text-muted-foreground sm:p-8">
+        <LanguageSelector />
+        <button onClick={() => navigate("/")} className="transition-colors hover:text-foreground">
+          ← Back to home
+        </button>
+      </footer>
     </div>
   );
 }
