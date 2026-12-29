@@ -7,7 +7,6 @@ import { useVerification } from "@/hooks/useVerification";
 import { Loader2, User, Copy, RefreshCw, ArrowRight, CheckCircle2, XCircle } from "lucide-react";
 import { RobloxLogo } from "@/components/RobloxLogo";
 import { Wordmark } from "@/components/Wordmark";
-import { LoginPlanet } from "@/components/LoginPlanet";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { redirectToMainLogin } from "@/lib/sso";
 import { setPostLoginRedirect, takePostLoginRedirect, peekPostLoginRedirect } from "@/lib/postLoginRedirect";
@@ -94,26 +93,28 @@ export default function Login() {
   }
 
   return (
-    <div className="public-accent relative min-h-screen overflow-hidden bg-[#08090c] text-foreground">
-      <LoginPlanet />
-      <header className="absolute left-0 top-0 z-10 p-6 sm:p-8">
+    <div className="public-accent relative flex min-h-screen flex-col bg-background text-foreground">
+      <header className="flex items-center justify-between border-b border-border/60 px-6 py-5 sm:px-10">
         <Wordmark />
+        <button onClick={() => navigate("/")} className="text-sm text-muted-foreground transition-colors hover:text-foreground">Back to home <ArrowRight className="ml-1 inline h-3.5 w-3.5" /></button>
       </header>
 
-      <main className="relative z-10 flex min-h-screen items-center justify-center px-6 py-28">
-        <div className="w-full max-w-[380px]">
+      <main className="flex flex-1 items-center justify-center px-6 py-16 sm:py-24">
+        <div className="w-full max-w-[400px]">
           {/* Choose Method */}
           {loginMethod === "choose" && state.step === "input" && (
             <div className="space-y-8 animate-fade-in">
-              <h1 className="landing-head text-center text-[2.6rem] font-semibold leading-[1.08] tracking-tight sm:text-5xl">
-                Run your Roblox group from one place.
-              </h1>
+              <div className="space-y-3 border-l-2 border-primary pl-5">
+                <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Your Fluxcore workspace</p>
+                <h1 className="landing-head text-3xl font-semibold tracking-tight sm:text-4xl">Welcome back.</h1>
+                <p className="text-sm leading-relaxed text-muted-foreground">Sign in to manage your group and catch up with your team.</p>
+              </div>
 
               <div className="space-y-2.5">
                 <Button
                   onClick={handleRobloxOAuth}
                   disabled={!!redirecting}
-                  className="w-full h-12 text-[15px] font-medium rounded-lg border-0 text-white bg-[#2f74a8] hover:bg-[#3a86bf] transition-colors"
+                  className="w-full h-12 text-[15px] font-medium rounded-lg border-0 text-primary-foreground bg-primary hover:bg-primary/90 transition-colors"
                 >
                   {redirecting === "roblox" ? (
                     <Loader2 className="w-5 h-5 mr-2 animate-spin" />
@@ -127,12 +128,12 @@ export default function Login() {
                 <Button
                   onClick={handleDiscordOAuth}
                   disabled={!!redirecting}
-                  className="w-full h-12 text-[15px] font-medium rounded-lg border-0 bg-[#16181d] hover:bg-[#1d2027] text-foreground"
+                  className="w-full h-12 text-[15px] font-medium rounded-lg border border-border bg-card hover:bg-muted text-foreground"
                 >
                   {redirecting === "discord" ? (
                     <Loader2 className="w-5 h-5 mr-2 animate-spin" />
                   ) : (
-                    <svg className="w-5 h-5 mr-2 text-[#5865F2]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <svg className="w-5 h-5 mr-2 text-foreground" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path d="M20.317 4.369A19.79 19.79 0 0 0 16.558 3a.074.074 0 0 0-.079.037 13.83 13.83 0 0 0-.61 1.25 18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 5.683 4.369a.07.07 0 0 0-.032.027C2.533 9.046 1.68 13.58 2.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.029.078.078 0 0 0 .084-.028 14.23 14.23 0 0 0 1.226-1.994.076.076 0 0 0-.042-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.075.075 0 0 1 .078-.01c3.927 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .079.01c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.891.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.077.077 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.673-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.331c-1.182 0-2.157-1.086-2.157-2.42 0-1.333.956-2.418 2.157-2.418 1.21 0 2.176 1.095 2.157 2.419 0 1.333-.956 2.419-2.157 2.419zm7.974 0c-1.182 0-2.157-1.086-2.157-2.42 0-1.333.955-2.418 2.157-2.418 1.21 0 2.176 1.095 2.157 2.419 0 1.333-.946 2.419-2.157 2.419z"/>
                     </svg>
                   )}
@@ -143,7 +144,7 @@ export default function Login() {
                 <Button
                   onClick={() => setLoginMethod("emoji")}
                   variant="ghost"
-                  className="w-full h-12 rounded-lg text-[15px] font-medium border-0 bg-[#16181d] hover:bg-[#1d2027] text-foreground"
+                  className="w-full h-12 rounded-lg text-[15px] font-medium border border-border bg-card hover:bg-muted text-foreground"
                 >
                   <User className="w-4 h-4 mr-2" />
                   Verify with bio code
@@ -180,7 +181,7 @@ export default function Login() {
                   />
                 </div>
                 {state.error && <p className="text-destructive text-sm">{state.error}</p>}
-                <Button onClick={proceedToEmoji} className="w-full h-12 rounded-lg border-0 bg-[#2f74a8] text-white shadow-none hover:bg-[#3a86bf]">
+                <Button onClick={proceedToEmoji} className="w-full h-12 rounded-lg border-0 bg-primary text-primary-foreground shadow-none hover:bg-primary/90">
                   Continue <ArrowRight className="w-4 h-4 ml-1" />
                 </Button>
                 <button onClick={() => setLoginMethod("choose")} className="text-xs text-muted-foreground hover:text-foreground transition-colors w-full text-center">
@@ -219,7 +220,7 @@ export default function Login() {
                 <li>Paste it at the start of your bio</li>
                 <li>Click "Verify" below</li>
               </ol>
-              <Button onClick={verify} className="w-full h-12 rounded-lg border-0 bg-[#2f74a8] text-white shadow-none hover:bg-[#3a86bf]">Verify & Sign In</Button>
+              <Button onClick={verify} className="w-full h-12 rounded-lg border-0 bg-primary text-primary-foreground shadow-none hover:bg-primary/90">Verify & Sign In</Button>
             </div>
           )}
 
@@ -270,11 +271,9 @@ export default function Login() {
         </div>
       </main>
 
-      <footer className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-between gap-4 p-6 text-xs text-muted-foreground sm:p-8">
+      <footer className="flex items-center justify-between gap-4 border-t border-border/60 px-6 py-5 text-xs text-muted-foreground sm:px-10">
         <LanguageSelector />
-        <button onClick={() => navigate("/")} className="transition-colors hover:text-foreground">
-          ← Back to home
-        </button>
+        <span>Fluxcore · Group management</span>
       </footer>
     </div>
   );
