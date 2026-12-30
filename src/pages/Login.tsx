@@ -94,8 +94,12 @@ export default function Login() {
 
   return (
     <div className="public-accent relative flex min-h-screen flex-col bg-background text-foreground">
-      <div aria-hidden="true" className="login-backdrop pointer-events-none absolute inset-0" />
-      <div aria-hidden="true" className="login-grid pointer-events-none absolute inset-0" />
+      <div aria-hidden="true" className="login-backdrop pointer-events-none absolute inset-0">
+        <span className="login-aurora login-aurora-a" />
+        <span className="login-aurora login-aurora-b" />
+        <span className="login-aurora login-aurora-c" />
+        <div className="login-veil absolute inset-0" />
+      </div>
 
       <header className="relative flex items-center justify-between border-b border-border/60 px-6 py-5 sm:px-10">
         <Wordmark />

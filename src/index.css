@@ -197,20 +197,63 @@
     --accent-foreground: 0 0% 100%;
   }
 
-  /* Sign-in backdrop: steel-blue wash over a fine grid, faded toward the edges */
+  /* Sign-in backdrop: slow-drifting steel-blue gradient fields over the dark base */
   .login-backdrop {
+    overflow: hidden;
     background-color: hsl(var(--background));
-    background-image:
-      radial-gradient(ellipse 85% 55% at 50% -8%, hsl(203 57% 42% / 0.20), transparent 68%),
-      radial-gradient(ellipse 70% 45% at 50% 108%, hsl(203 57% 42% / 0.10), transparent 72%);
+    background-image: linear-gradient(160deg, hsl(210 45% 9%) 0%, hsl(var(--background)) 45%, hsl(215 40% 7%) 100%);
   }
-  .login-grid {
-    background-image:
-      linear-gradient(hsl(var(--border) / 0.6) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--border) / 0.6) 1px, transparent 1px);
-    background-size: 56px 56px;
-    -webkit-mask-image: radial-gradient(ellipse 78% 62% at 50% 38%, #000 0%, transparent 80%);
-    mask-image: radial-gradient(ellipse 78% 62% at 50% 38%, #000 0%, transparent 80%);
+  .login-aurora {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(90px);
+    will-change: transform;
+  }
+  .login-aurora-a {
+    top: -28%;
+    left: -12%;
+    width: 62vmax;
+    height: 62vmax;
+    background: radial-gradient(circle, hsl(203 57% 42% / 0.55), transparent 65%);
+    animation: login-drift-a 22s ease-in-out infinite alternate;
+  }
+  .login-aurora-b {
+    right: -18%;
+    bottom: -34%;
+    width: 68vmax;
+    height: 68vmax;
+    background: radial-gradient(circle, hsl(222 62% 38% / 0.50), transparent 65%);
+    animation: login-drift-b 28s ease-in-out infinite alternate;
+  }
+  .login-aurora-c {
+    top: 22%;
+    left: 38%;
+    width: 44vmax;
+    height: 44vmax;
+    background: radial-gradient(circle, hsl(188 60% 40% / 0.30), transparent 65%);
+    animation: login-drift-c 34s ease-in-out infinite alternate;
+  }
+  /* Darkens the middle so the sign-in text stays readable */
+  .login-veil {
+    background: radial-gradient(ellipse 60% 55% at 50% 50%, hsl(var(--background) / 0.72), hsl(var(--background) / 0.25) 75%);
+  }
+  @keyframes login-drift-a {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(18vw, 10vh, 0) scale(1.15); }
+    100% { transform: translate3d(6vw, 24vh, 0) scale(0.95); }
+  }
+  @keyframes login-drift-b {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-20vw, -12vh, 0) scale(1.1); }
+    100% { transform: translate3d(-8vw, -26vh, 0) scale(1.2); }
+  }
+  @keyframes login-drift-c {
+    0% { transform: translate3d(0, 0, 0) scale(0.9); }
+    50% { transform: translate3d(-24vw, 8vh, 0) scale(1.2); }
+    100% { transform: translate3d(12vw, -14vh, 0) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .login-aurora { animation: none; }
   }
 }
 
