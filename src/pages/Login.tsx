@@ -110,7 +110,7 @@ export default function Login() {
         <div className="w-full max-w-[400px]">
           {/* Choose Method */}
           {loginMethod === "choose" && state.step === "input" && (
-            <div className="space-y-8 animate-fade-in">
+            <div className="space-y-8">
               <div className="space-y-3 border-l-2 border-primary pl-5">
                 <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Your Fluxcore workspace</p>
                 <h1 className="landing-head text-3xl font-semibold tracking-tight sm:text-4xl">Welcome back.</h1>
